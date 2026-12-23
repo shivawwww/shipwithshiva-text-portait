@@ -20,7 +20,7 @@
   const EM = [4.17, 17.45, 13.03, 8.77, 11.87, 3.91, 3.1, 3.01, 5.72, 3, 4, 6.53, 4.33, 6.3];
 
   const WW = 640, WH = 785;          // the fixed sheet the portrait is written on
-  const FONT = 8.8, LINE = 9;
+  const FONT = 8.8, LINE = 7; // denser rows: less black space between words
   const BG = '#050307';
   const Z_MAX = 6;
 
@@ -127,7 +127,7 @@
         });
         // count only the words that can actually be seen
         if (out.data[at(0.1)] > 22 || out.data[at(0.5)] > 22 || out.data[at(0.9)] > 22) visible++;
-        x += w + 2.5;
+        x += w + 1;
       }
     }
     const num = document.getElementById('lp-count-num');
@@ -177,7 +177,7 @@
     l.font = font(FONT);
     l.textBaseline = 'middle';
     l.fillStyle = l.strokeStyle = '#fff';
-    l.lineWidth = FONT * 0.05;
+    l.lineWidth = FONT * 0.08;
     const x0 = -t.ex / t.k, y0 = -t.ey / t.k, x1 = x0 + sw / t.k, y1 = y0 + sh / t.k;
     for (const wd of words) {
       if (wd.y < y0 - LINE || wd.y > y1 + LINE || wd.x > x1 || wd.x + wd.w < x0) continue;
@@ -195,6 +195,12 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = BG;
     ctx.fillRect(0, 0, cv.width, cv.height);
+    // faint tone underlay fills the black gaps between words, face stays clear
+    ctx.setTransform(dpr * t.k, 0, 0, dpr * t.k, dpr * t.ex, dpr * t.ey);
+    ctx.globalAlpha = 0.18;
+    ctx.drawImage(tone, 0, 0, WW, WH);
+    ctx.globalAlpha = 1;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(layer, 0, 0);
 
     if (mouse.x > -900) {
@@ -299,11 +305,14 @@
     b.font = font(FONT);
     b.textBaseline = 'middle';
     b.fillStyle = b.strokeStyle = '#fff';
-    b.lineWidth = FONT * 0.05;
+    b.lineWidth = FONT * 0.08;
     for (const wd of words) { b.fillText(wd.text, wd.x, wd.y, wd.w); b.strokeText(wd.text, wd.x, wd.y, wd.w); }
     b.globalCompositeOperation = 'source-in';
     b.drawImage(tone, 0, 0, WW, WH);
     b.globalCompositeOperation = 'destination-over';
+    b.globalAlpha = 0.18;
+    b.drawImage(tone, 0, 0, WW, WH);
+    b.globalAlpha = 1;
     b.fillStyle = BG;
     b.fillRect(0, 0, WW, WH);
     const a = document.createElement('a');
