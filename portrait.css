@@ -77,3 +77,15 @@ body.portrait-page{margin:0;height:100dvh;overflow:hidden;display:flex;flex-dire
 .btn.danger{background:rgba(255,80,110,.14);border:1px solid rgba(255,120,150,.45);color:#ffb3c2}
 .btn.danger:hover{background:rgba(255,80,110,.25)}
 [hidden]{display:none!important}
+
+.shared-only{display:none}
+.link-ready{color:#ffd9e8!important;font-weight:800}
+#share-url{font-size:.8rem}
+#link-cancel{margin-top:9px}
+/* Shared link: portrait only, clean gift view */
+body.shared .copy,body.shared .pane:first-child,body.shared .vs,body.shared .stage-cap,
+body.shared #lp-upload-label,body.shared #lp-remove,body.shared #lp-share,body.shared .share-hint{display:none!important}
+body.shared .hero{grid-template-columns:minmax(0,1fr);max-width:760px}
+body.shared .compare{grid-template-columns:minmax(0,1fr)}
+body.shared .shared-only{display:inline-block;text-decoration:none}
+body.shared .brand::after{content:' — for you ♥';color:var(--pink2)}

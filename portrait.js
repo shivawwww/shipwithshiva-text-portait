@@ -52,7 +52,7 @@
     if (!c) { const ar = 450/552; let cw = img.naturalWidth, ch = cw/ar;
       if (ch > img.naturalHeight) { ch = img.naturalHeight; cw = ch*ar; }
       c = [(img.naturalWidth-cw)/2, Math.max(0,(img.naturalHeight-ch)*0.15), cw, ch]; }
-    const W = 450, H = 552;
+    const W = 640, H = 785;
     const src = document.createElement('canvas');
     src.width = W; src.height = H;
     const sx = src.getContext('2d', { willReadFrequently: true });
@@ -370,8 +370,8 @@
   window.__lpShareUrl=function(){return location.origin+location.pathname+(shareData?'#p='+shareData:'');};
   const origLoad=load;
   // wrap upload to make shareable compressed copy in URL hash
-  if(fileInput) fileInput.addEventListener('change',()=>{const f=fileInput.files&&fileInput.files[0];if(!f)return;const gen=uploadGen;const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const sc=Math.min(1,450/img.naturalWidth);c.width=img.naturalWidth*sc;c.height=img.naturalHeight*sc;c.getContext('2d').drawImage(img,0,0,c.width,c.height);shareData=c.toDataURL('image/jpeg',0.72).split(',')[1];history.replaceState(null,'','#p='+shareData);shareGen=gen;updateShareGate();};img.onerror=()=>{if(shareHint)shareHint.textContent='That photo could not be read — please try another photo.';};img.src=URL.createObjectURL(f);});
+  if(fileInput) fileInput.addEventListener('change',()=>{const f=fileInput.files&&fileInput.files[0];if(!f)return;const gen=uploadGen;const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=640;c.height=785;const ar=450/552;let cw=img.naturalWidth,ch=cw/ar;if(ch>img.naturalHeight){ch=img.naturalHeight;cw=ch*ar;}const cx=(img.naturalWidth-cw)/2,cy=Math.max(0,(img.naturalHeight-ch)*0.15);c.getContext('2d').drawImage(img,cx,cy,cw,ch,0,0,640,785);shareData=c.toDataURL('image/jpeg',0.85).split(',')[1];history.replaceState(null,'','#p='+shareData);shareGen=gen;updateShareGate();};img.onerror=()=>{if(shareHint)shareHint.textContent='That photo could not be read — please try another photo.';};img.src=URL.createObjectURL(f);});
   const m=location.hash.match(/#p=([A-Za-z0-9+/=]+)/);
-  if(m){shareData=m[1];load('data:image/jpeg;base64,'+m[1]);}else load(PHOTO.src);
+  if(m){document.body.classList.add('shared');shareData=m[1];load('data:image/jpeg;base64,'+m[1]);}else load(PHOTO.src);
 
 })();

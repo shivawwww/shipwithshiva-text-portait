@@ -50,6 +50,7 @@
   </div>
   <button class="btn accent" id="lp-share" type="button" disabled aria-describedby="lp-share-hint" title="Upload your photo first">🔒 Upload photo first</button>
   <button class="btn" id="lp-save" type="button">Save PNG</button>
+  <a class="btn primary shared-only" href="./">♥ Make your own</a>
   <span class="share-hint" id="lp-share-hint" role="status">Upload your photo first — your share link unlocks once your portrait is ready.</span>
 </nav>
 
@@ -63,6 +64,13 @@
     <button class="btn accent big" type="submit" id="email-submit">Copy my share link</button>
     <p class="modal-err" id="email-err" hidden></p>
     <p class="modal-note">No spam. Your photo never leaves your browser.</p>
+    <div id="link-step" hidden>
+      <p class="link-ready">♥ Your portrait link is ready</p>
+      <input id="share-url" type="text" readonly aria-label="Your share link"/>
+      <button class="btn accent big" type="button" id="copy-link-btn">📋 Copy to clipboard</button>
+      <button class="btn big" type="button" id="link-cancel">Cancel</button>
+      <p class="modal-note" id="copy-status" role="status"></p>
+    </div>
   </form>
 </div>
 
@@ -72,17 +80,31 @@
   var shareBtn=document.getElementById('lp-share'), modal=document.getElementById('email-modal'),
       form=document.getElementById('email-form'), input=document.getElementById('email-input'),
       err=document.getElementById('email-err'), submit=document.getElementById('email-submit');
-  function copyLink(){
+  var linkStep=document.getElementById('link-step'), shareUrl=document.getElementById('share-url'),
+      copyBtn=document.getElementById('copy-link-btn'), copyStatus=document.getElementById('copy-status');
+  function showLink(){
     var url=window.__lpShareUrl?window.__lpShareUrl():location.href;
-    function done(){ shareBtn.textContent='Link copied! ♥'; setTimeout(function(){ if(!shareBtn.disabled) shareBtn.textContent='🔗 Copy share link'; },2500); }
-    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(done,function(){prompt('Copy your share link',url);done();}); }
-    else { prompt('Copy your share link',url); done(); }
+    shareUrl.value=url; linkStep.hidden=false; copyStatus.textContent='';
+    copyBtn.textContent='📋 Copy to clipboard';
+    setTimeout(function(){shareUrl.focus();shareUrl.select();},50);
   }
+  copyBtn.addEventListener('click',function(){
+    shareUrl.focus(); shareUrl.select(); shareUrl.setSelectionRange(0,shareUrl.value.length);
+    function done(){copyBtn.textContent='✓ Copied!';copyStatus.textContent='Copied — now send it to your loved person ♥';shareBtn.textContent='Link copied! ♥';setTimeout(function(){if(!shareBtn.disabled)shareBtn.textContent='🔗 Copy share link';},2500);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(shareUrl.value).then(done,function(){
+        try{document.execCommand('copy');done();}catch(e){copyStatus.textContent='Long-press the link above and tap Copy.';}
+      });
+    } else {
+      try{document.execCommand('copy');done();}catch(e){copyStatus.textContent='Long-press the link above and tap Copy.';}
+    }
+  });
+  document.getElementById('link-cancel').addEventListener('click',function(){modal.hidden=true;});
   var pending=localStorage.getItem('lp-email-pending');
   if(pending){ fetch('/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:pending})}).then(function(r){ if(r.ok){ localStorage.setItem('lp-email',pending); localStorage.removeItem('lp-email-pending'); } }).catch(function(){}); }
   shareBtn.addEventListener('click',function(){
     if(shareBtn.disabled||!window.__lpShareReady) return;
-    if(localStorage.getItem('lp-email')){ copyLink(); return; }
+    linkStep.hidden=true; if(localStorage.getItem('lp-email')){ modal.hidden=false; showLink(); return; }
     modal.hidden=false; err.hidden=true; setTimeout(function(){input.focus();},50);
   });
   document.getElementById('email-close').addEventListener('click',function(){modal.hidden=true;});
@@ -93,8 +115,8 @@
     submit.disabled=true; submit.textContent='Sending…'; err.hidden=true;
     fetch('/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email})})
       .then(function(r){ if(!r.ok) throw new Error('bad'); return r.json(); })
-      .then(function(){ localStorage.setItem('lp-email',email); modal.hidden=true; copyLink(); })
-      .catch(function(){ localStorage.setItem('lp-email-pending',email); modal.hidden=true; copyLink(); })
+      .then(function(){ localStorage.setItem('lp-email',email); showLink(); })
+      .catch(function(){ localStorage.setItem('lp-email-pending',email); showLink(); })
       .finally(function(){ submit.disabled=false; submit.textContent='Copy my share link'; });
   });
 })();
