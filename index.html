@@ -2,23 +2,42 @@
 <html lang="en"><head><meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Love Letter Portrait — drawn with "I love you"</title>
+<meta name="description" content="Upload a photo. Get a portrait written only with 'I love you' in 14 languages, plus a share link for your loved person."/>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="portrait.css"/></head>
 <body class="portrait-page">
+<header class="top">
+  <div class="brand"><span class="heart">♥</span> Love Letter Portrait</div>
+  <div class="by">@shipwithshiva</div>
+</header>
+<section class="hero">
+  <h1>This portrait is not drawn.<br><em>It is written.</em></h1>
+  <p>Every word says <b>“I love you”</b> — in 14 languages. Zoom in and read it.</p>
+  <ol class="steps">
+    <li><b>1</b> Upload their photo</li>
+    <li><b>2</b> Copy your share link</li>
+    <li><b>3</b> Send it to them</li>
+  </ol>
+</section>
 <main class="lp-stage" id="lp-stage">
-<canvas id="lp-canvas" aria-label="A portrait made entirely of the words I love you in many languages"></canvas>
-<div class="lp-hud lp-hud-top"><h1>Made of "I love you"</h1><p>Every word here says it, in a different language</p></div>
-<div class="lp-count" id="lp-count">
-<span class="lp-count-small">I wrote &ldquo;I love you&rdquo;</span>
-<span class="lp-count-big"><b id="lp-count-num">&hellip;</b> times</span>
-<span class="lp-count-small">just to draw this portrait</span>
-<span class="lp-count-hint">Hover or touch to read &middot; + to zoom</span></div>
-<div class="lp-hud lp-hud-bottom"><div class="lp-actions">
-<label class="lp-btn lp-upload-label" for="lp-upload">Upload photo</label>
-<input id="lp-upload" type="file" accept="image/*" hidden/>
-<button class="lp-btn" id="lp-zoom-out" type="button" aria-label="Zoom out">−</button>
-<button class="lp-btn" id="lp-zoom-in" type="button" aria-label="Zoom in">＋</button>
-<button class="lp-btn" id="lp-share" type="button">Copy share link</button><button class="lp-btn" id="lp-save" type="button">Save PNG</button>
-</div></div></main>
+  <canvas id="lp-canvas" aria-label="A portrait made entirely of the words I love you in many languages"></canvas>
+  <div class="lp-count" id="lp-count">
+    <span>I wrote “I love you”</span>
+    <strong><b id="lp-count-num">…</b> times</strong>
+    <span>just to draw this portrait</span>
+  </div>
+  <div class="zoomhint">Hover / touch to read · pinch or + to zoom</div>
+</main>
+<nav class="toolbar" aria-label="Portrait controls">
+  <label class="btn primary" for="lp-upload">⬆ Upload photo</label>
+  <input id="lp-upload" type="file" accept="image/*" hidden/>
+  <div class="zoomgroup">
+    <button class="btn icon" id="lp-zoom-out" type="button" aria-label="Zoom out">−</button>
+    <button class="btn icon" id="lp-zoom-in" type="button" aria-label="Zoom in">+</button>
+  </div>
+  <button class="btn accent" id="lp-share" type="button">🔗 Copy share link</button>
+  <button class="btn" id="lp-save" type="button">Save PNG</button>
+</nav>
+<p class="privacy">Your photo never leaves your browser. The share link carries a small copy of it, so only send it to your loved person.</p>
 <script src="portrait.js"></script></body></html>
