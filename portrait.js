@@ -315,6 +315,8 @@
   // their portrait (plus its shareable copy) has finished generating.
   const shareBtn = document.getElementById('lp-share');
   const shareHint = document.getElementById('lp-share-hint');
+  const uploadLabel = document.getElementById('lp-upload-label');
+  const removeBtn = document.getElementById('lp-remove');
   let uploadGen = 0, builtGen = 0, shareGen = 0;
   window.__lpShareReady = false;
   function updateShareGate() {
@@ -325,6 +327,8 @@
       shareBtn.textContent = ready ? '🔗 Copy share link' : '🔒 Upload photo first';
       shareBtn.title = ready ? '' : 'Upload your photo first';
     }
+    if (uploadLabel) uploadLabel.textContent = uploadGen > 0 ? '↻ Change photo' : '⬆ Upload photo';
+    if (removeBtn) removeBtn.hidden = uploadGen === 0;
     if (shareHint) shareHint.textContent = ready
       ? 'Your portrait is ready — copy your link and share it with love. ♥'
       : (uploadGen > 0
@@ -356,6 +360,13 @@
   }
   
   let shareData='';
+  if (removeBtn) removeBtn.addEventListener('click', function () {
+    uploadGen = 0; builtGen = 0; shareGen = 0; shareData = '';
+    if (fileInput) fileInput.value = '';
+    history.replaceState(null, '', location.pathname);
+    updateShareGate();
+    load(PHOTO.src);
+  });
   window.__lpShareUrl=function(){return location.origin+location.pathname+(shareData?'#p='+shareData:'');};
   const origLoad=load;
   // wrap upload to make shareable compressed copy in URL hash

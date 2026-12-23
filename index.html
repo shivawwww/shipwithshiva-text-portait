@@ -41,7 +41,8 @@
 </section>
 
 <nav class="toolbar" aria-label="Portrait controls">
-  <label class="btn primary" for="lp-upload">⬆ Upload photo</label>
+  <label class="btn primary" id="lp-upload-label" for="lp-upload">⬆ Upload photo</label>
+  <button class="btn danger" id="lp-remove" type="button" hidden>✕ Remove photo</button>
   <input id="lp-upload" type="file" accept="image/*" hidden/>
   <div class="zoomgroup" aria-label="Zoom">
     <button class="btn icon" id="lp-zoom-out" type="button" aria-label="Zoom out">−</button>
