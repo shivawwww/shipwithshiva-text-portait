@@ -96,14 +96,13 @@
       const o = i * 4;
       const lum = 0.299 * px[o] + 0.587 * px[o + 1] + 0.114 * px[o + 2];
       const blum = 0.299 * bl[o] + 0.587 * bl[o + 1] + 0.114 * bl[o + 2];
-      // crush the dark background/hair to black, gamma-lift the face midtones
-      // so the portrait pops instead of washing out into dim grey text
-      const base = smooth((cdf[Math.round(lum)] - 0.42) / 0.58);
-      let v = Math.pow(base, 0.72) * 0.82 + Math.pow(lum / 255, 0.65) * 0.38;
-      v = Math.min(1, Math.max(0, v + (lum - blum) / 255 * 2.2)) * mask[i];
-      const grey = Math.min(255, v * 255 * 1.12), k = grey / Math.max(lum, 8);
+      // exact vikashi tone curve
+      const sc = smooth((cdf[Math.round(lum)] - 0.12) / 0.8);
+      let v = sc * 0.75 + (lum / 255) * 0.25;
+      v = Math.min(1, Math.max(0, v + (lum - blum) / 255 * 1.9)) * mask[i];
+      const grey = v * 255, k = grey / Math.max(lum, 8);
       for (let ch = 0; ch < 3; ch++) {
-        out.data[o + ch] = Math.min(255, grey * 0.55 + Math.min(255, px[o + ch] * k * 1.15) * 0.45);
+        out.data[o + ch] = Math.min(255, grey * 0.82 + Math.min(255, px[o + ch] * k) * 0.18);
       }
       out.data[o + 3] = 255;
     }
@@ -178,7 +177,7 @@
     l.font = font(FONT);
     l.textBaseline = 'middle';
     l.fillStyle = l.strokeStyle = '#fff';
-    l.lineWidth = FONT * 0.16;   // thicker glyphs = more ink coverage = brighter portrait
+    l.lineWidth = FONT * 0.05;
     const x0 = -t.ex / t.k, y0 = -t.ey / t.k, x1 = x0 + sw / t.k, y1 = y0 + sh / t.k;
     for (const wd of words) {
       if (wd.y < y0 - LINE || wd.y > y1 + LINE || wd.x > x1 || wd.x + wd.w < x0) continue;
@@ -300,7 +299,7 @@
     b.font = font(FONT);
     b.textBaseline = 'middle';
     b.fillStyle = b.strokeStyle = '#fff';
-    b.lineWidth = FONT * 0.16;
+    b.lineWidth = FONT * 0.05;
     for (const wd of words) { b.fillText(wd.text, wd.x, wd.y, wd.w); b.strokeText(wd.text, wd.x, wd.y, wd.w); }
     b.globalCompositeOperation = 'source-in';
     b.drawImage(tone, 0, 0, WW, WH);
