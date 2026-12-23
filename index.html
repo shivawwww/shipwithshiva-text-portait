@@ -47,8 +47,9 @@
     <button class="btn icon" id="lp-zoom-out" type="button" aria-label="Zoom out">−</button>
     <button class="btn icon" id="lp-zoom-in" type="button" aria-label="Zoom in">+</button>
   </div>
-  <button class="btn accent" id="lp-share" type="button">🔗 Copy share link</button>
+  <button class="btn accent" id="lp-share" type="button" disabled aria-describedby="lp-share-hint" title="Upload your photo first">🔒 Upload photo first</button>
   <button class="btn" id="lp-save" type="button">Save PNG</button>
+  <span class="share-hint" id="lp-share-hint" role="status">Upload your photo first — your share link unlocks once your portrait is ready.</span>
 </nav>
 
 <div class="modal" id="email-modal" hidden role="dialog" aria-modal="true" aria-labelledby="email-title">
@@ -72,13 +73,14 @@
       err=document.getElementById('email-err'), submit=document.getElementById('email-submit');
   function copyLink(){
     var url=window.__lpShareUrl?window.__lpShareUrl():location.href;
-    function done(){ shareBtn.textContent='Link copied! ♥'; setTimeout(function(){shareBtn.textContent='🔗 Copy share link';},2500); }
+    function done(){ shareBtn.textContent='Link copied! ♥'; setTimeout(function(){ if(!shareBtn.disabled) shareBtn.textContent='🔗 Copy share link'; },2500); }
     if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(done,function(){prompt('Copy your share link',url);done();}); }
     else { prompt('Copy your share link',url); done(); }
   }
   var pending=localStorage.getItem('lp-email-pending');
   if(pending){ fetch('/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:pending})}).then(function(r){ if(r.ok){ localStorage.setItem('lp-email',pending); localStorage.removeItem('lp-email-pending'); } }).catch(function(){}); }
   shareBtn.addEventListener('click',function(){
+    if(shareBtn.disabled||!window.__lpShareReady) return;
     if(localStorage.getItem('lp-email')){ copyLink(); return; }
     modal.hidden=false; err.hidden=true; setTimeout(function(){input.focus();},50);
   });

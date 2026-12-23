@@ -311,15 +311,38 @@
   });
 
   const fileInput = document.getElementById('lp-upload');
+  // Share link stays locked until the user uploads their own photo AND
+  // their portrait (plus its shareable copy) has finished generating.
+  const shareBtn = document.getElementById('lp-share');
+  const shareHint = document.getElementById('lp-share-hint');
+  let uploadGen = 0, builtGen = 0, shareGen = 0;
+  window.__lpShareReady = false;
+  function updateShareGate() {
+    const ready = uploadGen > 0 && builtGen === uploadGen && shareGen === uploadGen;
+    window.__lpShareReady = ready;
+    if (shareBtn) {
+      shareBtn.disabled = !ready;
+      shareBtn.textContent = ready ? '🔗 Copy share link' : '🔒 Upload photo first';
+      shareBtn.title = ready ? '' : 'Upload your photo first';
+    }
+    if (shareHint) shareHint.textContent = ready
+      ? 'Your portrait is ready — copy your link and share it with love. ♥'
+      : (uploadGen > 0
+          ? 'Making your portrait… your share link unlocks in a moment.'
+          : 'Upload your photo first — your share link unlocks once your portrait is ready.');
+  }
+  updateShareGate();
   if (fileInput) fileInput.addEventListener('change', function () {
     const f = fileInput.files && fileInput.files[0]; if (!f) return;
-    load(URL.createObjectURL(f));
+    uploadGen++; builtGen = 0; shareGen = 0; updateShareGate();
+    load(URL.createObjectURL(f), uploadGen);
   });
-  function load(src) {
+  function load(src, gen) {
   const orig=document.getElementById('original-img'); if(orig) orig.src=src;
   const img = new Image();
   img.onload = function () {
     build(img);
+    if (gen) { builtGen = gen; updateShareGate(); }
     fit();
     requestAnimationFrame(draw);
     // follow the stage itself: it changes when the header wraps or a phone bar hides
@@ -336,7 +359,7 @@
   window.__lpShareUrl=function(){return location.origin+location.pathname+(shareData?'#p='+shareData:'');};
   const origLoad=load;
   // wrap upload to make shareable compressed copy in URL hash
-  if(fileInput) fileInput.addEventListener('change',()=>{const f=fileInput.files&&fileInput.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const sc=Math.min(1,450/img.naturalWidth);c.width=img.naturalWidth*sc;c.height=img.naturalHeight*sc;c.getContext('2d').drawImage(img,0,0,c.width,c.height);shareData=c.toDataURL('image/jpeg',0.72).split(',')[1];history.replaceState(null,'','#p='+shareData);};img.src=URL.createObjectURL(f);});
+  if(fileInput) fileInput.addEventListener('change',()=>{const f=fileInput.files&&fileInput.files[0];if(!f)return;const gen=uploadGen;const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const sc=Math.min(1,450/img.naturalWidth);c.width=img.naturalWidth*sc;c.height=img.naturalHeight*sc;c.getContext('2d').drawImage(img,0,0,c.width,c.height);shareData=c.toDataURL('image/jpeg',0.72).split(',')[1];history.replaceState(null,'','#p='+shareData);shareGen=gen;updateShareGate();};img.onerror=()=>{if(shareHint)shareHint.textContent='That photo could not be read — please try another photo.';};img.src=URL.createObjectURL(f);});
   const m=location.hash.match(/#p=([A-Za-z0-9+/=]+)/);
   if(m){shareData=m[1];load('data:image/jpeg;base64,'+m[1]);}else load(PHOTO.src);
 
