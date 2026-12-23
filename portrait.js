@@ -344,8 +344,10 @@
   function load(src, gen) {
   const orig=document.getElementById('original-img'); if(orig) orig.src=src;
   const img = new Image();
+  if(/^https?:/.test(src)) img.crossOrigin='anonymous';
+  img.onerror=function(){const n=document.getElementById('lp-count-num');if(n)n.textContent='!';};
   img.onload = function () {
-    build(img);
+    try{build(img);}catch(e){console.error(e);}
     if (gen) { builtGen = gen; updateShareGate(); }
     fit();
     requestAnimationFrame(draw);
@@ -378,7 +380,7 @@
   const m=location.hash.match(/#p=([A-Za-z0-9\-_+/=%]+)/);
   if(pathId){document.body.classList.add('shared');
     fetch('/api/share?id='+encodeURIComponent(pathId[1])).then(r=>{if(!r.ok)throw 0;return r.json();})
-    .then(d=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>load(im.src);im.onerror=()=>{if(shareHint)shareHint.textContent='This portrait could not load — please try again.';};im.src=d.url;})
+    .then(d=>{load('/api/share?id='+encodeURIComponent(pathId[1])+'&proxy=1');})
     .catch(()=>{if(shareHint)shareHint.textContent='This portrait link was not found.';});
   } else if(m){document.body.classList.add('shared');let d=m[1];try{d=decodeURIComponent(d);}catch(e){} d=d.replace(/\s+/g,'').replace(/-/g,'+').replace(/_/g,'/'); while(d.length%4)d+='='; const im=new Image(); im.onload=()=>load(im.src); im.onerror=()=>{document.body.classList.remove('shared'); if(shareHint)shareHint.textContent='That shared link looks incomplete — please ask for the full link again.'; load(PHOTO.src);}; im.src='data:image/jpeg;base64,'+d;}else load(PHOTO.src);
 })();
