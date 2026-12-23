@@ -5,7 +5,7 @@
 <meta name="description" content="Upload their photo, copy your share link, send it to your loved person. Zoom in — every word says I love you, in 14 languages."/>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="portrait.css"/></head>
+<link rel="stylesheet" href="/portrait.css"/></head>
 <body class="portrait-page">
 <header class="top">
   <div class="brand"><span class="heart">♥</span> Love Letter Portrait</div>
@@ -22,7 +22,7 @@
       <li><b>2</b><span>Copy share link</span></li>
       <li><b>3</b><span>Share with love</span></li>
     </ol>
-    <p class="hint">Free · photo stays in your browser, never uploaded</p>
+    <p class="hint">Free · your portrait link is saved securely for sharing</p>
   </div>
 
   <div class="compare" aria-label="Original photo compared with the love letter portrait">
@@ -50,7 +50,7 @@
   </div>
   <button class="btn accent" id="lp-share" type="button" disabled aria-describedby="lp-share-hint" title="Upload your photo first">🔒 Upload photo first</button>
   <button class="btn" id="lp-save" type="button">Save PNG</button>
-  <a class="btn primary shared-only" href="./">♥ Make your own</a>
+  <a class="btn primary shared-only" href="/">♥ Make your own</a>
   <span class="share-hint" id="lp-share-hint" role="status">Upload your photo first — your share link unlocks once your portrait is ready.</span>
 </nav>
 
@@ -63,7 +63,7 @@
     <input id="email-input" type="email" required placeholder="you@example.com" autocomplete="email"/>
     <button class="btn accent big" type="submit" id="email-submit">Copy my share link</button>
     <p class="modal-err" id="email-err" hidden></p>
-    <p class="modal-note">No spam. Your photo never leaves your browser.</p>
+    <p class="modal-note">No spam. Only your portrait photo is saved for your share link.</p>
     <div id="link-step" hidden>
       <p class="link-ready">♥ Your portrait link is ready</p>
       <input id="share-url" type="text" readonly aria-label="Your share link"/>
@@ -74,7 +74,7 @@
   </form>
 </div>
 
-<script src="portrait.js"></script>
+<script src="/portrait.js"></script>
 <script>
 (function(){
   var shareBtn=document.getElementById('lp-share'), modal=document.getElementById('email-modal'),
@@ -82,9 +82,10 @@
       err=document.getElementById('email-err'), submit=document.getElementById('email-submit');
   var linkStep=document.getElementById('link-step'), shareUrl=document.getElementById('share-url'),
       copyBtn=document.getElementById('copy-link-btn'), copyStatus=document.getElementById('copy-status');
-  function showLink(){
-    var url=window.__lpShareUrl?window.__lpShareUrl():location.href;
-    shareUrl.value=url; linkStep.hidden=false; copyStatus.textContent='';
+  async function showLink(){
+    linkStep.hidden=false; shareUrl.value='Creating your short link…'; copyStatus.textContent='';
+    try{ shareUrl.value=await window.__lpCreateShareUrl(); }
+    catch(e){ shareUrl.value=''; copyStatus.textContent='Could not create link — please try again.'; return; }
     copyBtn.textContent='📋 Copy to clipboard';
     setTimeout(function(){shareUrl.focus();shareUrl.select();},50);
   }

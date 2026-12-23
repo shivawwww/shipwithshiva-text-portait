@@ -359,19 +359,26 @@
   img.src = src;
   }
   
-  let shareData='';
+  let shareData='', shortUrl='';
   if (removeBtn) removeBtn.addEventListener('click', function () {
-    uploadGen = 0; builtGen = 0; shareGen = 0; shareData = '';
+    uploadGen = 0; builtGen = 0; shareGen = 0; shareData = ''; shortUrl='';
     if (fileInput) fileInput.value = '';
-    history.replaceState(null, '', location.pathname);
+    history.replaceState(null, '', '/');
     updateShareGate();
     load(PHOTO.src);
   });
-  window.__lpShareUrl=function(){return location.origin+location.pathname+(shareData?'#p='+shareData:'');};
-  const origLoad=load;
-  // wrap upload to make shareable compressed copy in URL hash
-  if(fileInput) fileInput.addEventListener('change',()=>{const f=fileInput.files&&fileInput.files[0];if(!f)return;const gen=uploadGen;const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=640;c.height=785;const ar=450/552;let cw=img.naturalWidth,ch=cw/ar;if(ch>img.naturalHeight){ch=img.naturalHeight;cw=ch*ar;}const cx=(img.naturalWidth-cw)/2,cy=Math.max(0,(img.naturalHeight-ch)*0.15);c.getContext('2d').drawImage(img,cx,cy,cw,ch,0,0,640,785);shareData=c.toDataURL('image/jpeg',0.85).split(',')[1];history.replaceState(null,'','#p='+shareData);shareGen=gen;updateShareGate();};img.onerror=()=>{if(shareHint)shareHint.textContent='That photo could not be read — please try another photo.';};img.src=URL.createObjectURL(f);});
-  const m=location.hash.match(/#p=([A-Za-z0-9+/=]+)/);
-  if(m){document.body.classList.add('shared');shareData=m[1];load('data:image/jpeg;base64,'+m[1]);}else load(PHOTO.src);
-
+  window.__lpCreateShareUrl=async function(){
+    if(shortUrl) return shortUrl;
+    const r=await fetch('/api/share',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:shareData})});
+    if(!r.ok) throw new Error('share failed');
+    const d=await r.json(); shortUrl=location.origin+d.url; return shortUrl;
+  };
+  if(fileInput) fileInput.addEventListener('change',()=>{const f=fileInput.files&&fileInput.files[0];if(!f)return;const gen=uploadGen;shortUrl='';const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=720;c.height=883;const ar=450/552;let cw=img.naturalWidth,ch=cw/ar;if(ch>img.naturalHeight){ch=img.naturalHeight;cw=ch*ar;}const cx=(img.naturalWidth-cw)/2,cy=Math.max(0,(img.naturalHeight-ch)*0.15);c.getContext('2d').drawImage(img,cx,cy,cw,ch,0,0,720,883);shareData=c.toDataURL('image/jpeg',0.82);shareGen=gen;updateShareGate();};img.onerror=()=>{if(shareHint)shareHint.textContent='That photo could not be read — please try another photo.';};img.src=URL.createObjectURL(f);});
+  const pathId=location.pathname.match(/^\/p\/([A-Za-z0-9_-]{6,16})$/);
+  const m=location.hash.match(/#p=([A-Za-z0-9\-_+/=%]+)/);
+  if(pathId){document.body.classList.add('shared');
+    fetch('/api/share?id='+encodeURIComponent(pathId[1])).then(r=>{if(!r.ok)throw 0;return r.json();})
+    .then(d=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>load(im.src);im.onerror=()=>{if(shareHint)shareHint.textContent='This portrait could not load — please try again.';};im.src=d.url;})
+    .catch(()=>{if(shareHint)shareHint.textContent='This portrait link was not found.';});
+  } else if(m){document.body.classList.add('shared');let d=m[1];try{d=decodeURIComponent(d);}catch(e){} d=d.replace(/\s+/g,'').replace(/-/g,'+').replace(/_/g,'/'); while(d.length%4)d+='='; const im=new Image(); im.onload=()=>load(im.src); im.onerror=()=>{document.body.classList.remove('shared'); if(shareHint)shareHint.textContent='That shared link looks incomplete — please ask for the full link again.'; load(PHOTO.src);}; im.src='data:image/jpeg;base64,'+d;}else load(PHOTO.src);
 })();
