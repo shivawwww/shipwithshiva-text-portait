@@ -56,7 +56,7 @@
     <button class="modal-x" type="button" id="email-close" aria-label="Close">×</button>
     <div class="modal-heart">♥</div>
     <h2 id="email-title">Your link is ready</h2>
-    <p>Enter your email and we’ll copy your share link — so we know how many people are spreading the love.</p>
+    <p>Enter your email to get your link, then share it with your loved person.</p>
     <input id="email-input" type="email" required placeholder="you@example.com" autocomplete="email"/>
     <button class="btn accent big" type="submit" id="email-submit">Copy my share link</button>
     <p class="modal-err" id="email-err" hidden></p>
@@ -76,6 +76,8 @@
     if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(done,function(){prompt('Copy your share link',url);done();}); }
     else { prompt('Copy your share link',url); done(); }
   }
+  var pending=localStorage.getItem('lp-email-pending');
+  if(pending){ fetch('/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:pending})}).then(function(r){ if(r.ok){ localStorage.setItem('lp-email',pending); localStorage.removeItem('lp-email-pending'); } }).catch(function(){}); }
   shareBtn.addEventListener('click',function(){
     if(localStorage.getItem('lp-email')){ copyLink(); return; }
     modal.hidden=false; err.hidden=true; setTimeout(function(){input.focus();},50);
@@ -89,7 +91,7 @@
     fetch('/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email})})
       .then(function(r){ if(!r.ok) throw new Error('bad'); return r.json(); })
       .then(function(){ localStorage.setItem('lp-email',email); modal.hidden=true; copyLink(); })
-      .catch(function(){ err.textContent='Could not save your email. Check it and try again.'; err.hidden=false; })
+      .catch(function(){ localStorage.setItem('lp-email-pending',email); modal.hidden=true; copyLink(); })
       .finally(function(){ submit.disabled=false; submit.textContent='Copy my share link'; });
   });
 })();
