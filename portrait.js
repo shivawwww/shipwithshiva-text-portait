@@ -316,6 +316,7 @@
     load(URL.createObjectURL(f));
   });
   function load(src) {
+  const orig=document.getElementById('original-img'); if(orig) orig.src=src;
   const img = new Image();
   img.onload = function () {
     build(img);
@@ -332,8 +333,7 @@
   }
   
   let shareData='';
-  const shareBtn=document.getElementById('lp-share');
-  if(shareBtn) shareBtn.addEventListener('click',async()=>{const url=location.origin+location.pathname+(shareData?'#p='+shareData:'');try{await navigator.clipboard.writeText(url);shareBtn.textContent='Link copied!';}catch(e){prompt('Copy your share link',url);}setTimeout(()=>shareBtn.textContent='Copy share link',2000);});
+  window.__lpShareUrl=function(){return location.origin+location.pathname+(shareData?'#p='+shareData:'');};
   const origLoad=load;
   // wrap upload to make shareable compressed copy in URL hash
   if(fileInput) fileInput.addEventListener('change',()=>{const f=fileInput.files&&fileInput.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const sc=Math.min(1,450/img.naturalWidth);c.width=img.naturalWidth*sc;c.height=img.naturalHeight*sc;c.getContext('2d').drawImage(img,0,0,c.width,c.height);shareData=c.toDataURL('image/jpeg',0.72).split(',')[1];history.replaceState(null,'','#p='+shareData);};img.src=URL.createObjectURL(f);});
