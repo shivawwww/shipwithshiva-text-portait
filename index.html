@@ -1,43 +1,73 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Love Letter Portrait — drawn with "I love you"</title>
-<meta name="description" content="Upload a photo. Get a portrait written only with 'I love you' in 14 languages, plus a share link for your loved person."/>
+<title>Love Letter Portrait — Your photo, saying “I love you”</title>
+<meta name="description" content="Upload their photo, copy your share link, send it to your loved person. Zoom in — every word says I love you, in 14 languages."/>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="portrait.css"/></head>
 <body class="portrait-page">
+<div class="glow glow-a"></div><div class="glow glow-b"></div>
 <header class="top">
   <div class="brand"><span class="heart">♥</span> Love Letter Portrait</div>
-  <div class="by">@shipwithshiva</div>
+  <a class="by" href="https://www.instagram.com/shipwithshiva/" target="_blank" rel="noopener">@shipwithshiva</a>
 </header>
+
 <section class="hero">
-  <h1>This portrait is not drawn.<br><em>It is written.</em></h1>
-  <p>Every word says <b>“I love you”</b> — in 14 languages. Zoom in and read it.</p>
-  <ol class="steps">
-    <li><b>1</b> Upload their photo</li>
-    <li><b>2</b> Copy your share link</li>
-    <li><b>3</b> Send it to them</li>
-  </ol>
-</section>
-<main class="lp-stage" id="lp-stage">
-  <canvas id="lp-canvas" aria-label="A portrait made entirely of the words I love you in many languages"></canvas>
-  <div class="lp-count" id="lp-count">
-    <span>I wrote “I love you”</span>
-    <strong><b id="lp-count-num">…</b> times</strong>
-    <span>just to draw this portrait</span>
+  <div class="copy">
+    <div class="pill">✨ 14 languages · one photo · one link</div>
+    <h1>Your photo,<br>saying <em>“I love you”</em><br>hundreds of times.</h1>
+    <p>Upload their picture. Copy your link. Send it to your loved person — when they zoom in, every single word says it.</p>
+    <ol class="steps">
+      <li><b>1</b><span>Upload picture</span></li>
+      <li><b>2</b><span>Copy share link</span></li>
+      <li><b>3</b><span>Share with love</span></li>
+    </ol>
+    <div class="cta-row">
+      <label class="btn primary big" for="lp-upload">⬆ Upload their photo</label>
+      <span class="hint">Free · no sign-up · photo stays in your browser</span>
+    </div>
   </div>
-  <div class="zoomhint">Hover / touch to read · pinch or + to zoom</div>
-</main>
+
+  <div class="compare" aria-label="Original photo compared with the love letter portrait">
+    <figure class="pane">
+      <img id="original-img" src="sample.jpg" alt="Original photo"/>
+      <figcaption>ORIGINAL</figcaption>
+    </figure>
+    <div class="vs">♥</div>
+    <main class="lp-stage pane" id="lp-stage">
+      <canvas id="lp-canvas" aria-label="A portrait made entirely of the words I love you in many languages"></canvas>
+      <div class="lp-count" id="lp-count">
+        <span>“I love you” ×</span>
+        <strong><b id="lp-count-num">…</b></strong>
+      </div>
+      <div class="zoomhint">Pinch / + to zoom · read every word</div>
+      <figcaption class="stage-cap">WITH LOVE</figcaption>
+    </main>
+  </div>
+</section>
+
 <nav class="toolbar" aria-label="Portrait controls">
   <label class="btn primary" for="lp-upload">⬆ Upload photo</label>
   <input id="lp-upload" type="file" accept="image/*" hidden/>
-  <div class="zoomgroup">
+  <div class="zoomgroup" aria-label="Zoom">
     <button class="btn icon" id="lp-zoom-out" type="button" aria-label="Zoom out">−</button>
     <button class="btn icon" id="lp-zoom-in" type="button" aria-label="Zoom in">+</button>
   </div>
   <button class="btn accent" id="lp-share" type="button">🔗 Copy share link</button>
   <button class="btn" id="lp-save" type="button">Save PNG</button>
 </nav>
-<p class="privacy">Your photo never leaves your browser. The share link carries a small copy of it, so only send it to your loved person.</p>
-<script src="portrait.js"></script></body></html>
+<p class="privacy">Your photo never leaves your browser. The share link carries a small copy of it — send it only to your loved person.</p>
+
+<script src="portrait.js"></script>
+<script>
+(function(){
+  var img=document.getElementById('original-img'), input=document.getElementById('lp-upload');
+  var m=location.hash.match(/#p=([A-Za-z0-9+/=]+)/);
+  if(m) img.src='data:image/jpeg;base64,'+m[1];
+  if(input) input.addEventListener('change',function(){
+    var f=input.files&&input.files[0]; if(f) img.src=URL.createObjectURL(f);
+  });
+})();
+</script>
+</body></html>
