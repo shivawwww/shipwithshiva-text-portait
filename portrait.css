@@ -40,3 +40,32 @@ body.portrait-page{margin:0;background:radial-gradient(1100px 600px at 85% -10%,
 .privacy{position:relative;z-index:1;text-align:center;color:#8f87a3;font-size:.83rem;padding:16px 20px 26px;margin:0}
 @media(max-width:900px){.hero{grid-template-columns:1fr;padding-top:6px}.copy{text-align:center}.copy p{margin-inline:auto}.steps,.cta-row{justify-content:center;align-items:center}.cta-row{align-items:center}}
 @media(max-width:560px){.compare{gap:9px}.pane{border-radius:20px}.vs{width:42px;height:42px;font-size:1.1rem}.zoomhint{display:none}.lp-count{font-size:.76rem;left:10px;bottom:10px}.pane figcaption,.stage-cap{left:10px;top:10px}.stage-cap{left:auto;right:10px}.btn{padding:12px 16px;font-size:.9rem}.toolbar{bottom:10px;border-radius:20px}}
+
+/* 1-screen fit: no scroll on any screen */
+html,body{height:100%}
+body.portrait-page{height:100dvh;max-height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+.top{flex:0 0 auto;padding:10px clamp(14px,4vw,40px)}
+.hero{flex:1 1 auto;min-height:0;width:100%;padding:4px clamp(14px,4vw,40px)}
+.compare{min-height:0;height:100%}
+.pane{aspect-ratio:auto;height:100%;min-height:0}
+.toolbar{flex:0 0 auto;position:relative;bottom:auto;margin:10px auto}
+.privacy{flex:0 0 auto;padding:0 16px 10px}
+.copy h1{font-size:clamp(1.9rem,4.6vw,3.6rem)}
+.copy p{margin-top:10px;line-height:1.45}
+.steps{margin-top:14px}.cta-row{margin-top:16px}
+@media(max-width:900px){
+ .hero{grid-template-rows:auto minmax(0,1fr);gap:10px}
+ .copy h1{font-size:clamp(1.55rem,6.5vw,2.4rem);margin-top:8px}
+ .copy p{display:none}
+ .steps{margin-top:10px;flex-wrap:nowrap;gap:6px}
+ .steps li{padding:7px 10px 7px 7px;font-size:.78rem;border-radius:12px;white-space:nowrap}
+ .steps b{width:22px;height:22px;border-radius:7px}
+ .cta-row{display:none}
+ .pill{font-size:.72rem;padding:5px 10px}
+ .toolbar{flex-wrap:nowrap;gap:6px;padding:8px;margin:8px auto;width:calc(100% - 20px)}
+ .btn{padding:10px 12px;font-size:.82rem;white-space:nowrap}
+ .btn.icon{width:40px;height:40px}
+ .privacy{font-size:.7rem;padding-bottom:8px}
+ .brand{font-size:.95rem}.by{font-size:.8rem;padding:5px 10px}
+}
+@media(max-height:640px){.privacy{display:none}.steps{display:none}}
