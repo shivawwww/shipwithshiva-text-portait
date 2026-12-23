@@ -1,0 +1,170 @@
+/* ============================================
+   Love Letter Portrait (portrait.html)
+   ============================================ */
+
+body.portrait-page {
+  background: #050307;
+  overflow: hidden;
+  height: 100vh;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+
+
+
+.portrait-page .nav-link:hover {
+  background: rgba(255, 182, 193, 0.15);
+  color: #fff;
+}
+
+.lp-stage {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.lp-zoomed .lp-hud-top,
+.lp-zoomed .lp-count { visibility: hidden; }
+
+#lp-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.lp-hud {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  padding: 0 16px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.lp-hud-top { top: 12px; text-align: left; padding: 0 24px; max-width: 340px; }
+.lp-hud-top h1 {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(1.6rem, 5vw, 2.4rem);
+  color: #ffc6d9;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
+  margin: 0;
+}
+.lp-hud-top p {
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.85rem;
+  color: rgba(255, 220, 235, 0.85);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+  margin: 2px 0 0;
+}
+
+.lp-hud-bottom { bottom: 14px; }
+.lp-hint {
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.8rem;
+  color: rgba(255, 220, 235, 0.8);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+  margin: 0 0 8px;
+  transition: opacity 0.6s ease;
+}
+.lp-hint.hidden { opacity: 0; }
+
+.lp-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.lp-btn {
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #ffd9e8;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 150, 200, 0.4);
+  border-radius: 999px;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.lp-btn:hover,
+.lp-btn-on { background: rgba(255, 105, 180, 0.4); }
+
+.portrait-cta { text-align: center; padding: 1.2rem 1rem 0; }
+.portrait-cta-btn {
+  display: inline-block;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #ff6fa8, #ff9ec4);
+  border-radius: 999px;
+  padding: 12px 24px;
+  text-decoration: none;
+  box-shadow: 0 6px 20px rgba(255, 105, 180, 0.35);
+  transition: transform 0.2s ease;
+}
+.portrait-cta-btn:hover { transform: translateY(-2px); }
+
+/* ---- "I wrote it N times" line ---- */
+.lp-count {
+  position: absolute;
+  right: 12px;
+  top: 40%;
+  transform: translateY(-50%);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: center;
+  pointer-events: none;
+  color: #ffd9e8;
+  text-shadow: 0 2px 12px #000, 0 0 6px #000;
+}
+.lp-count-small { font-family: 'Nunito', sans-serif; font-size: 0.95rem; }
+.lp-count-big {
+  font-family: 'Dancing Script', cursive;
+  font-size: 2.4rem;
+  font-weight: 700;
+  color: #ff9ec4;
+  line-height: 1.2;
+}
+.lp-count-big b { font-size: 1.5em; }
+.lp-count-bottom {
+  right: 0;
+  left: 0;
+  top: auto;
+  bottom: 88px;
+  transform: none;
+  padding: 0 12px;
+}
+.lp-count-bottom .lp-count-big { font-size: 1.6rem; }
+.lp-count-bottom .lp-count-small { font-size: 0.8rem; }
+
+.lp-count-hint {
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.72rem;
+  opacity: 0.6;
+  margin-top: 6px;
+}
+.lp-count-bottom { bottom: 62px; }
+.lp-count-bottom .lp-count-hint { margin-top: 0; }
+
+
+*{box-sizing:border-box} body{margin:0;font-family:Nunito,system-ui,sans-serif}
+.lp-upload-label{cursor:pointer}
